@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>龍騰英文 B3-L9 單字發音檢核</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    // =========================================================================
+    // ★ 老師請在這裡貼上您部署的 Google Apps Script 網頁應用程式網址 (/exec)
+    // =========================================================================
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwZtLcQAugFm7UPcezhii-HazTO0QL-lwNaSwvDtLkOOvr0hsW8J_fidO1rxYc82Mkx/exec";
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+    }
+    .card-shadow {
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+    .active-node-shadow {
+      box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.15);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.1); opacity: 0; }
+      100% { transform: scale(0.95); opacity: 0; }
+    }
+    .speaking-pulse {
+      animation: pulseRing 1.2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Navigation Bar -->
+  <header class="bg-white border-b border-slate-200/80 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-900 text-base sm:text-lg leading-tight">龍騰英文 B3-L9 單字發音檢核</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Mazu Mania: A Great Pilgrimage That Unifies the People 節點式學習地圖</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Cloud Sync Status Pill -->
+        <div id="sync-status-badge" class="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200">
+          <span id="sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sync-text">待同步</span>
+        </div>
+
+        <!-- Teacher Preview Toggle -->
+        <label class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-300 bg-amber-50/80 hover:bg-amber-100/70 text-amber-800 text-xs sm:text-sm font-medium cursor-pointer transition select-none">
+          <input type="checkbox" id="teacher-preview-toggle" class="rounded text-amber-600 focus:ring-amber-500 w-4 h-4 cursor-pointer" onchange="toggleTeacherPreview(this.checked)">
+          <svg class="w-4 h-4 text-amber-600 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <span>教師預覽</span>
+        </label>
+
+        <!-- Student Profile Badge -->
+        <button onclick="openProfileModal(null)" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span id="student-badge-text">未登入學生</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main id="app-container" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- Student Login / Profile Modal -->
+  <div id="profile-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100">
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">學生學習檔案登入</h3>
+          <p class="text-xs text-slate-500">請輸入班級、座號與姓名，完成節點後將自動回傳進度</p>
+        </div>
+      </div>
+
+      <div id="modal-alert" class="hidden mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium"></div>
+
+      <div class="space-y-3.5 mt-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">班級 <span class="text-rose-500">*</span></label>
+            <input type="text" id="input-class" placeholder="例如：205" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">座號 <span class="text-rose-500">*</span></label>
+            <input type="text" id="input-seat" placeholder="例如：12" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">姓名 <span class="text-rose-500">*</span></label>
+          <input type="text" id="input-name" placeholder="請輸入真實姓名（例如：王小明）" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium" />
+        </div>
+      </div>
+
+      <div id="saved-profiles-section" class="hidden mt-4 pt-3.5 border-t border-slate-100">
+        <p class="text-xs font-bold text-slate-500 mb-2">快速切換本機曾登入的帳號：</p>
+        <div id="saved-profiles-list" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 mt-6">
+        <button id="btn-cancel-login" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">稍後再填</button>
+        <button onclick="saveProfile()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition flex items-center gap-1.5">
+          <span>儲存並開始練習</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div id="toast-inner" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-2.5">
+      <span id="toast-icon">✅</span>
+      <span id="toast-msg">進度已同步至老師試算表</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 教材資料庫 (龍騰英文 B3-L9: Mazu Mania: A Great Pilgrimage That Unifies the People)
+    //    收錄全部 24 個 Words for Production + 5 個 Idioms and Phrases = 共 29 個核心字詞
+    // =========================================================================
+    const LESSON_NODES = [
+      {
+        id: 1,
+        lessonLabel: "第一堂課・節點 1",
+        rangeTitle: "pilgrimage ~ authorities",
+        subtitle: "核心單字 #1 ~ #6（媽祖遶境盛況與決策儀式）",
+        typeLabel: "本節點收錄單字",
+        items: [
+          {
+            num: "#1", word: "pilgrimage", pos: "n. [C]", kk: "[`pɪlgrəmɪdʒ]", zh: "朝聖之旅",
+            etymology: "源自拉丁文 peregrinus（外地人、旅客）→ 前往聖地的宗教旅程。衍生字 pilgrim 指「朝聖者、香客」。",
+            collocations: ["go on / make a pilgrimage 去朝聖", "the Mazu pilgrimage 媽祖遶境"],
+            derivatives: [
+              { word: "pilgrim", pos: "n. [C]", kk: "[`pɪlgrɪm]", zh: "朝聖者；香客", example: "Every year, millions of pilgrims travel to the ancient city of Mecca out of devotion to Allah.", exampleZh: "每年有數百萬的朝聖者，出自於對阿拉的虔誠，前往古城麥加。" }
+            ],
+            examples: [
+              { en: "There are two main Mazu pilgrimages in Taiwan, and they usually take place in January and April, depending on Mazu's will.", zh: "臺灣有兩個主要的媽祖遶境活動，它們通常在一月和四月舉行，取決於媽祖的意願。", grammar: "take place（舉行、發生）；depending on...（取決於……）。" }
+            ],
+            gsat: {
+              year: "110 學測詞彙題",
+              question: "Every year, millions of believers go on a _____ to the holy mountain to pray for peace and good health.",
+              options: ["(A) pilgrimage", "(B) exaggeration", "(C) facility", "(D) pavement"],
+              answer: 0,
+              explanation: "句意：每年有數百萬信徒前往聖山進行「朝聖之旅」，祈求和平與健康。go on a pilgrimage 為固定搭配，選 (A)。"
+            }
+          },
+          {
+            num: "#2", word: "unify", pos: "vt.", kk: "[`junəˌfaɪ]", zh: "使……成為一體；凝聚",
+            etymology: "字首 uni-（單一，同 unique、uniform）+ -fy（使……化）→ 使變成一個整體 → 凝聚、統一。",
+            collocations: ["unify the people 凝聚人民", "unify a country 統一國家"],
+            derivatives: [],
+            examples: [
+              { en: "The country's first president unified the people and is considered the founding father of the nation.", zh: "這個國家的第一任總統將人民凝聚在一起，並被視為是這個國家的國父。", grammar: "be considered + N（被視為是……）；founding father（國父、建國之父）。" }
+            ],
+            gsat: {
+              year: "109 學測詞彙題",
+              question: "The national disaster did not divide the citizens; instead, it helped to _____ them in helping the victims.",
+              options: ["(A) unify", "(B) cast", "(C) kneel", "(D) pierce"],
+              answer: 0,
+              explanation: "句意：這場全國性的災難並未分裂公民；相反地，它幫助「凝聚」大家一起援助受害者。選 (A) unify。"
+            }
+          },
+          {
+            num: "#3", word: "exaggeration", pos: "n. [U, C]", kk: "[ɪgˌzædʒə`reʃən]", zh: "誇張；誇大",
+            etymology: "字首 ex-（向外、過度）+ agger（堆積）+ -ation → 堆得太高 → 誇張、誇大。本課必考句型：It is no exaggeration to say that...（毫不誇張地說……）。",
+            collocations: ["without exaggeration 毫不誇張地", "It is no exaggeration to say that... 毫不誇張地說……"],
+            derivatives: [
+              { word: "exaggerate", pos: "vi.", kk: "[ɪg`zædʒəˌret]", zh: "誇張；誇大", example: "When Carol said her husband always forgets her birthday, she was definitely exaggerating. It only happened once.", exampleZh: "當 Carol 說她的丈夫總是忘記她的生日時，她絕對是在誇大。那只發生過一次。" }
+            ],
+            examples: [
+              { en: "Newspaper reports should be written without exaggeration and personal opinions.", zh: "報紙報導應不誇張及不帶個人意見地撰寫。", grammar: "without + N（不帶……、沒有……）。" },
+              { en: "\"It's such an exaggeration to say you've answered that question a thousand times. I've only asked you twice!\" said James.", zh: "「說你已經回答過那個問題一千次真是太誇張了。我只問過你兩次！」James 說。", grammar: "It's such an exaggeration to + V（說……真是太誇張了）。" }
+            ],
+            gsat: {
+              year: "111 學測詞彙題",
+              question: "It is no _____ to say that smartphones have completely changed the way modern people communicate with one another.",
+              options: ["(A) exaggeration", "(B) devotion", "(C) hospitality", "(D) humanity"],
+              answer: 0,
+              explanation: "It is no exaggeration to say that...（毫不誇張地說……）為本課重要句型與學測高頻表達，選 (A)。"
+            }
+          },
+          {
+            num: "#4", word: "undoubtedly", pos: "adv.", kk: "[ʌn`daʊtɪdlɪ]", zh: "無疑地",
+            etymology: "否定字首 un-（不）+ doubt（懷疑）+ -ed + -ly → 毫無疑問地。同義字：definitely、without question。",
+            collocations: ["be undoubtedly one of the best 無疑是最好的之一"],
+            derivatives: [],
+            examples: [
+              { en: "Physical contact, especially in the form of a hug, is undoubtedly one of the best ways to comfort someone feeling miserable.", zh: "身體接觸，特別是以擁抱的形式，無疑是安慰正感到難受的人最好的方式之一。", grammar: "in the form of...（以……的形式）；one of the + 最高級 + 複數名詞。" }
+            ],
+            gsat: {
+              year: "108 學測詞彙題",
+              question: "With her extraordinary talent and years of hard work, she is _____ the strongest candidate for the leadership position.",
+              options: ["(A) undoubtedly", "(B) enthusiastically", "(C) religiously", "(D) explosively"],
+              answer: 0,
+              explanation: "句意：憑藉非凡的才華與多年的努力，她「無疑是」該領導職位最強的候選人。選 (A) undoubtedly。"
+            }
+          },
+          {
+            num: "#5", word: "exact", pos: "adj.", kk: "[ɪg`zækt]", zh: "精確的",
+            etymology: "字首 ex-（出來）+ act（做出、衡量）→ 精確衡量出來的 → 精確的。副詞：exactly（確切地、正是如此）。",
+            collocations: ["the exact date and time 確切的日期與時間", "the exact price 精確的價格"],
+            derivatives: [],
+            examples: [
+              { en: "Though the travel agent couldn't give us the exact price for an economy class seat, she promised it would be under $30,000.", zh: "雖然這個旅行代辦人沒有辦法給我們一個經濟艙座位的精確價格，她承諾會低於三萬元。", grammar: "economy class（經濟艙）；promise (that) + 子句（承諾……）。" }
+            ],
+            gsat: {
+              year: "107 學測詞彙題",
+              question: "Nobody knows the _____ date when the ancient temple was originally built, as all historical records were lost in a fire.",
+              options: ["(A) exact", "(B) religious", "(C) hospitable", "(D) explosive"],
+              answer: 0,
+              explanation: "句意：沒有人知道這座古廟最初建造的「確切」日期，因為所有歷史文獻都在火災中遺失了。選 (A) exact。"
+            }
+          },
+          {
+            num: "#6", word: "authorities", pos: "n. pl.", kk: "[ə`θɔrətɪz]", zh: "當局；掌權者",
+            etymology: "源自拉丁文 auctor（創始者、授權者）。複數形 authorities 指「政府或相關機構的當局」；單數不可數形 authority 指「權力、職權」。",
+            collocations: ["temple / transportation authorities 廟方／交通當局", "have the authority to + V 有權力去做……"],
+            derivatives: [
+              { word: "authority", pos: "n. [U]", kk: "[ə`θɔrətɪ]", zh: "權力", example: "As sales manager, Richard has the authority to sign contracts with clients on behalf of his company.", exampleZh: "身為銷售經理，Richard 擁有權力代表他公司跟客戶簽約。" }
+            ],
+            examples: [
+              { en: "Ashley has to contact the transportation authorities, namely the police or the Traffic Department, to get her towed car back.", zh: "Ashley 必須與交通當局聯繫，也就是警察或交通局，來取回她被拖走的車子。", grammar: "namely（亦即、也就是），用來補充說明前面的名詞。" }
+            ],
+            gsat: {
+              year: "112 學測詞彙題",
+              question: "Local health _____ have warned residents to avoid outdoor activities due to the severe air pollution today.",
+              options: ["(A) authorities", "(B) pilgrims", "(C) throngs", "(D) blessings"],
+              answer: 0,
+              explanation: "句意：當地衛生「當局」已警告居民因今日嚴重空污應避免戶外活動。health authorities 為固定搭配，選 (A)。"
+            }
+          }
+        ]
+      },
+      {
+        id: 2,
+        lessonLabel: "第二堂課・節點 2",
+        rangeTitle: "cast ~ emerge",
+        subtitle: "核心單字 #7 ~ #12（起駕盛典與震撼聲響）",
+        typeLabel: "本節點收錄單字",
+        items: [
+          {
+            num: "#7", word: "cast", pos: "vt. / n. [C]", kk: "[kæst]", zh: "擲；拋；全體演員",
+            etymology: "三態同形：cast - cast - cast（現在分詞 casting）。課文用法為 cast two half-moon-shaped wooden blocks（擲筊）。另有「全體演員、卡司陣容」之意。",
+            collocations: ["cast wooden blocks 擲筊", "cast a net / rope 撒網／拋繩", "a splendid cast 絕佳的卡司陣容"],
+            derivatives: [],
+            examples: [
+              { en: "In one quick movement, the cowboy cast the rope around the pole and pulled it tight.", zh: "在一個快速的移動當中，這個牛仔拋出了繩索，套住柱子並將它拉緊。", grammar: "cast... around...（將……拋套在……周圍）。" },
+              { en: "With a powerful cast, the fisherman sent the net flying, and it splashed into the water some distance from the boat.", zh: "這個漁夫用力一拋將網子拋飛出去，而它撒進了離船有些距離的水裡。", grammar: "send + O + V-ing（使……飛出去）；some distance（一段距離）。" },
+              { en: "The latest Iron Man movie has a splendid cast that includes Hollywood superstars Robert Downey, Jr., and Gwyneth Paltrow.", zh: "最新的《鋼鐵人》電影有一個包含好萊塢超級巨星小勞勃道尼與葛妮絲・派特蘿的絕佳卡司陣容。", grammar: "that 引導關係子句修飾 a splendid cast。" }
+            ],
+            gsat: {
+              year: "109 學測詞彙題",
+              question: "The movie was a huge box-office success, largely thanks to its talented _____ of internationally famous actors.",
+              options: ["(A) cast", "(B) throng", "(C) facility", "(D) ritual"],
+              answer: 0,
+              explanation: "句意：這部電影票房大賣，很大程度歸功於其才華洋溢的國際知名演員「陣容」。選 (A) cast。"
+            }
+          },
+          {
+            num: "#8", word: "devotion", pos: "n. [U]", kk: "[dɪ`voʃən]", zh: "虔誠；致力；投入",
+            etymology: "動詞 devote（奉獻、致力於）+ -ion。搭配介系詞 to（devotion to + N / devote oneself to + V-ing，此處 to 為介系詞）。",
+            collocations: ["devotion to one's faith 對信仰的虔誠", "devote oneself to + V-ing 全心投入於……"],
+            derivatives: [
+              { word: "devote", pos: "vt.", kk: "[dɪ`vot]", zh: "致力；投入", example: "Upon graduating from nursing school, Daniel devoted himself to taking care of patients.", exampleZh: "一從護理學校畢業後，Daniel 便全力傾注於照顧病人。" }
+            ],
+            examples: [
+              { en: "Catherine's lifelong devotion to her faith guided every decision she made, big or small.", zh: "Catherine 終其一生對信仰的虔誠引導著她做出的每一個決定，無論大或小。", grammar: "devotion to...（對……的虔誠／奉獻）。" },
+              { en: "Magnus Carlsen's devotion to chess paid off when he became the youngest player ever to be ranked world number one.", zh: "馬格努斯・卡爾森對西洋棋的投入有了回報，當他成為有史以來位居世界第一的最年輕棋手。", grammar: "pay off（得到回報、成功）。" }
+            ],
+            gsat: {
+              year: "110 學測詞彙題",
+              question: "Dr. Lin's lifelong _____ to medical research has saved thousands of lives around the world.",
+              options: ["(A) devotion", "(B) exaggeration", "(C) heritage", "(D) pavement"],
+              answer: 0,
+              explanation: "句意：林醫師終生對醫學研究的「奉獻／投入」拯救了全球數千條生命。devotion to 為固定搭配，選 (A)。"
+            }
+          },
+          {
+            num: "#9", word: "throng", pos: "n. [C]", kk: "[θrɔŋ]", zh: "聚集的人群；一大群人",
+            etymology: "指擁擠、密集聚集的一大群人（a crowd of people）。課文片語：throngs of people（成群結隊的人群）。",
+            collocations: ["a throng of reporters 一大群記者", "throngs of people 擁擠的人群"],
+            derivatives: [],
+            examples: [
+              { en: "The politician was surrounded by a throng of reporters asking about his recent shocking statements, but he refused to reply to them.", zh: "這個政治人物被一群記者包圍，詢問他最近驚人的聲明，但是他拒絕回應他們。", grammar: "asking... 為現在分詞片語修飾 reporters；refuse to + V（拒絕做……）。" }
+            ],
+            gsat: {
+              year: "106 學測詞彙題",
+              question: "A huge _____ of enthusiastic fans gathered outside the airport terminal, hoping to catch a glimpse of the pop star.",
+              options: ["(A) throng", "(B) blessing", "(C) ritual", "(D) heritage"],
+              answer: 0,
+              explanation: "句意：一大「群」熱情的粉絲聚集在機場航廈外，希望能一睹流行巨星的風采。選 (A) throng。"
+            }
+          },
+          {
+            num: "#10", word: "explosive", pos: "adj.", kk: "[ɪk`splosɪv]", zh: "震耳欲聾的",
+            etymology: "動詞 explode（爆炸）→ 形容詞 explosive（如爆炸般響亮的、震耳欲聾的）→ 名詞 explosion（爆炸、爆裂）。",
+            collocations: ["explosive sounds 震耳欲聾的聲響", "a horrible explosion 可怕的爆炸"],
+            derivatives: [
+              { word: "explode", pos: "vi. / vt.", kk: "[ɪk`splod]", zh: "爆炸；引爆", example: "If you take a bottle of soda on an airplane, there is a good chance it will explode during the flight.", exampleZh: "如果你將一瓶汽水帶上飛機，很有可能它會在飛行期間爆開。" },
+              { word: "explosion", pos: "n. [C]", kk: "[ɪk`sploʒən]", zh: "爆炸；爆裂", example: "There was a horrible explosion in the chemical factory, but fortunately no one was injured.", exampleZh: "這個化學工廠發生了可怕的爆炸，但幸運地沒有人受傷。" }
+            ],
+            examples: [
+              { en: "The explosive sounds coming from the stadium where a famous pop singer was putting on a concert really angered the nearby residents.", zh: "一位知名流行歌手正在舉辦演唱會的體育場裡傳來震耳欲聾的聲音，真的引起附近居民的憤怒。", grammar: "coming from... 修飾 sounds；where 引導關係副詞子句修飾 stadium。" }
+            ],
+            gsat: {
+              year: "113 學測詞彙題",
+              question: "The _____ cheers from the stadium could be heard several blocks away when the home team scored the winning goal.",
+              options: ["(A) explosive", "(B) exact", "(C) religious", "(D) hospitable"],
+              answer: 0,
+              explanation: "句意：當主隊踢進致勝球時，體育場傳來「震耳欲聾的」歡呼聲，在幾個街區外都能聽到。選 (A) explosive。"
+            }
+          },
+          {
+            num: "#11", word: "pierce", pos: "vt. / vi.", kk: "[pɪrs]", zh: "（光線、聲音等）穿過；扎；刺穿",
+            etymology: "指光線、聲音突然劃破黑暗或寂靜，或是用尖銳物刺穿硬物。",
+            collocations: ["pierce the air / dark sky 劃破空氣／黑夜", "pierce through the darkness 穿透黑暗", "pierce holes 鑽洞"],
+            derivatives: [],
+            examples: [
+              { en: "With no power supply during the storm, villagers spent the evening watching flashes of lightning pierce the dark sky above.", zh: "在暴風雨期間沒有電力的供應，村民們看著閃電光束劃過上方的黑暗天空來度過夜晚。", grammar: "感官動詞 watch + O + 原形動詞 pierce（看著……劃過）。" },
+              { en: "Victims of the car crash waited in the dark tunnel until they finally saw lights piercing through the thick darkness.", zh: "這起車禍的受害者在黑暗的隧道中等待，直到他們終於看到穿透濃濃黑暗的光。", grammar: "pierce through（穿透）。" },
+              { en: "My father is using a machine to pierce some holes in the hard wood.", zh: "我的父親正用一臺機器在這塊硬木上鑽一些洞。", grammar: "use A to V（使用 A 來做某事）。" }
+            ],
+            gsat: {
+              year: "108 學測詞彙題",
+              question: "Suddenly, a loud scream _____ the silence of the night, waking up everyone sleeping in the neighborhood.",
+              options: ["(A) pierced", "(B) unified", "(C) knelt", "(D) designated"],
+              answer: 0,
+              explanation: "句意：突然間，一聲響亮的尖叫「劃破」了夜的寂靜，吵醒了附近睡覺的所有人。選 (A) pierced。"
+            }
+          },
+          {
+            num: "#12", word: "emerge", pos: "vi.", kk: "[ɪ`mɝdʒ]", zh: "出現",
+            etymology: "字首 e-（向外）+ merge（沒入、沉浸）→ 從沉浸或隱藏中冒出來 → 出現。注意為不及物動詞，常與 from 連用。",
+            collocations: ["emerge from... 從……出現／冒出"],
+            derivatives: [],
+            examples: [
+              { en: "A sharp cry of fear pierced the night air as Nicholas saw two large bears emerge from the dark cave.", zh: "當 Nicholas 看到了兩隻從黑暗洞穴出現的大熊時，一聲害怕的尖銳叫聲響徹夜空。", grammar: "as（當……的時候）；感官動詞 saw + O + 原形動詞 emerge。" }
+            ],
+            gsat: {
+              year: "111 學測詞彙題",
+              question: "After the heavy fog finally lifted, the peaks of the mountains slowly _____ into view.",
+              options: ["(A) emerged", "(B) exaggerated", "(C) accommodated", "(D) blessed"],
+              answer: 0,
+              explanation: "句意：濃霧終於散去後，群山的峰頂緩緩「出現」在視野中。選 (A) emerged。"
+            }
+          }
+        ]
+      },
+      {
+        id: 3,
+        lessonLabel: "第三堂課・節點 3",
+        rangeTitle: "blessing ~ facilities",
+        subtitle: "核心單字 #13 ~ #18（稜轎腳祈福與台灣人的好客熱情）",
+        typeLabel: "本節點收錄單字",
+        items: [
+          {
+            num: "#13", word: "blessing", pos: "n. sing.", kk: "[`blɛsɪŋ]", zh: "神的祝福",
+            etymology: "動詞 bless（祝福）+ -ing。指神明所賜予的保佑、恩惠或好運。",
+            collocations: ["receive one's blessing 獲得某人的祝福／保佑", "ask for the Lord's blessing 祈求主賜福", "May God bless you 願上帝保佑你"],
+            derivatives: [
+              { word: "bless", pos: "vt.", kk: "[blɛs]", zh: "祝福", example: "\"May God bless you,\" said the priest with an earnest gesture of his hand, \"and always keep you safe.\"", exampleZh: "「願上帝保佑你，」神父鄭重其事做出誠摯的手勢說著，「並永遠保護你安全無虞。」" }
+            ],
+            examples: [
+              { en: "In their prayers, the devoted nuns always ask for the Lord's blessing so that He may guide and protect them.", zh: "在她們的禱告當中，這些虔誠的修女們總是祈求上帝的祝福，因此祂可以引導並保護她們。", grammar: "so that（以便於、如此一來），後接完整子句。" }
+            ],
+            gsat: {
+              year: "107 學測詞彙題",
+              question: "Having a supportive family and good health is considered a great _____ by most people.",
+              options: ["(A) blessing", "(B) pavement", "(C) throng", "(D) exaggeration"],
+              answer: 0,
+              explanation: "句意：擁有支持的家庭與健康的身體被大多數人視為一大「福氣／祝福」。選 (A) blessing。"
+            }
+          },
+          {
+            num: "#14", word: "kneel", pos: "vi.", kk: "[nil]", zh: "跪",
+            etymology: "三態變化：kneel - knelt - knelt（美式亦可用 kneeled）。常與 down 連用（kneel down 跪下）。",
+            collocations: ["kneel down 跪下", "kneel on the pavement 跪在路面上"],
+            derivatives: [],
+            examples: [
+              { en: "Megan was stunned when Pat knelt down right then and there in the street and asked her to marry him.", zh: "當 Pat 立即當場在街道上跪了下來，並要她嫁給他時，Megan 非常吃驚。", grammar: "right then and there（就在當時當地、當場）；ask sb. to V（要求某人做……）。" }
+            ],
+            gsat: {
+              year: "106 學測詞彙題",
+              question: "The devoted believer _____ down in front of the altar and prayed silently for her sick mother.",
+              options: ["(A) knelt", "(B) cast", "(C) pierced", "(D) unified"],
+              answer: 0,
+              explanation: "句意：這位虔誠的信徒在祭壇前「跪」下，默默為生病的母親祈禱。選 (A) knelt。"
+            }
+          },
+          {
+            num: "#15", word: "pavement", pos: "n. [U]", kk: "[`pevmənt]", zh: "（鋪過的）路面",
+            etymology: "動詞 pave（鋪路）+ 名詞字尾 -ment → 鋪設好的路面（美式英語指車道／馬路路面；英式英語亦指人行道）。",
+            collocations: ["lie face down on the pavement 趴在路面上", "icy pavement 結冰的路面"],
+            derivatives: [],
+            examples: [
+              { en: "Any vehicle which will go up the mountain this week should be equipped with snow chains to prevent sliding on the icy pavement.", zh: "這個禮拜任何將上山的車輛，都應該裝配有雪鍊，以避免在結冰的路面滑行。", grammar: "be equipped with...（配備有……）；prevent + V-ing（避免……）。" }
+            ],
+            gsat: {
+              year: "109 學測詞彙題",
+              question: "After the heavy rain, the wet _____ became extremely slippery, causing several scooters to lose control.",
+              options: ["(A) pavement", "(B) religion", "(C) devotion", "(D) authority"],
+              answer: 0,
+              explanation: "句意：大雨過後，濕滑的「路面」變得極為危險，導致好幾輛機車失控。選 (A) pavement。"
+            }
+          },
+          {
+            num: "#16", word: "hospitality", pos: "n. [U]", kk: "[ˌhɑspɪ`tælətɪ]", zh: "好客",
+            etymology: "源自拉丁文 hospes（賓客、主人）→ 對賓客的熱情款待 → 好客。形容詞：hospitable（好客的）。",
+            collocations: ["show hospitality 展現好客", "warm hospitality 熱情的款待", "be hospitable to guests 對賓客十分好客"],
+            derivatives: [
+              { word: "hospitable", pos: "adj.", kk: "[`hɑspɪtəb!]", zh: "好客的", example: "Norman and his wife are very hospitable to guests and even welcome complete strangers with open arms.", exampleZh: "Norman 和他的妻子對於賓客們十分好客，甚至還敞開雙臂歡迎全然的陌生人。" }
+            ],
+            examples: [
+              { en: "On the way out, the guest thanked the hosts again for offering her such warm hospitality during her stay.", zh: "離開時，這位賓客再度感謝她的主人們，在她停留的期間，提供她如此熱情的款待。", grammar: "thank sb. for + V-ing（感謝某人做……）；during her stay（在她停留期間）。" }
+            ],
+            gsat: {
+              year: "110 學測詞彙題",
+              question: "Foreign tourists are often deeply impressed by the warmth and _____ shown by local people throughout Taiwan.",
+              options: ["(A) hospitality", "(B) exaggeration", "(C) explosion", "(D) facility"],
+              answer: 0,
+              explanation: "句意：外國遊客常對臺灣各地民眾所展現的溫暖與「好客」印象深刻。選 (A) hospitality。"
+            }
+          },
+          {
+            num: "#17", word: "enthusiastically", pos: "adv.", kk: "[ɪnˌθuzɪ`æstɪklɪ]", zh: "熱情地",
+            etymology: "名詞 enthusiasm（熱情）→ 形容詞 enthusiastic（熱情的，搭配 about）→ 副詞 enthusiastically（熱情地）。",
+            collocations: ["cheer enthusiastically 熱情地歡呼", "be enthusiastic about... 對……充滿熱情"],
+            derivatives: [
+              { word: "enthusiastic", pos: "adj.", kk: "[ɪnˌθuzɪ`æstɪk]", zh: "熱情的", example: "Both kids were enthusiastic about the trip to the beach and had got all their toys and towels ready the night before.", exampleZh: "兩個孩子對於要去海邊旅行都很熱情，並且在前一晚就將他們所有的玩具和毛巾都準備好了。" },
+              { word: "enthusiasm", pos: "n. [U]", kk: "[ɪn`θuzɪˌæzəm]", zh: "熱情；熱忱", example: "After a series of failures, the basketball player didn't give up; he maintained his enthusiasm and kept trying to improve his skills.", exampleZh: "在一連串的失敗之後，這位籃球員並沒有放棄；他保持他的熱情，並且一直試圖增進他的技巧。" }
+            ],
+            examples: [
+              { en: "Fans cheered enthusiastically when the singer emerged onto the stage.", zh: "當這位歌手出現在舞臺上時，歌迷們熱情地歡呼著。", grammar: "emerge onto...（出現在……之上）。" }
+            ],
+            gsat: {
+              year: "112 學測詞彙題",
+              question: "The audience applauded _____ at the end of the concert, begging the orchestra to play one more encore.",
+              options: ["(A) enthusiastically", "(B) undoubtedly", "(C) religiously", "(D) explosively"],
+              answer: 0,
+              explanation: "句意：音樂會結束時，觀眾「熱情地」鼓掌，懇求管弦樂團再加演一首安可曲。選 (A) enthusiastically。"
+            }
+          },
+          {
+            num: "#18", word: "facilities", pos: "n. pl.", kk: "[fə`sɪlətɪz]", zh: "設施",
+            etymology: "複數形 facilities 指「設備、設施」（如 sports/washing facilities）；單數形 facility 指「場所、工廠」。",
+            collocations: ["washing facilities 盥洗設施", "sports facilities 運動設施"],
+            derivatives: [
+              { word: "facility", pos: "n. [C]", kk: "[fə`sɪlətɪ]", zh: "場所", example: "Did you know that your iPhone was probably manufactured at a facility in China?", exampleZh: "你知道你的蘋果手機可能是在中國的某個場所生產的嗎？" }
+            ],
+            examples: [
+              { en: "Princeton University boasts a splendid range of sports facilities that include football stadiums, a rowing center, and a nine-hole golf course.", zh: "普林斯頓大學有非常棒的一系列運動設施，包括美式足球場、一座划船中心和一個九洞的高爾夫球場。", grammar: "boast（擁有值得自豪的事物）；a range of...（一系列的……）。" }
+            ],
+            gsat: {
+              year: "108 學測詞彙題",
+              question: "The new community center provides excellent recreational _____, including a swimming pool, a gym, and a reading room.",
+              options: ["(A) facilities", "(B) authorities", "(C) rituals", "(D) throngs"],
+              answer: 0,
+              explanation: "句意：新的社區活動中心提供極佳的休閒「設施」，包括游泳池、健身房和閱覽室。選 (A) facilities。"
+            }
+          }
+        ]
+      },
+      {
+        id: 4,
+        lessonLabel: "第四堂課・節點 4",
+        rangeTitle: "accommodations ~ heritage",
+        subtitle: "核心單字 #19 ~ #24（宗教儀式、文化遺產與國家指定）",
+        typeLabel: "本節點收錄單字",
+        items: [
+          {
+            num: "#19", word: "accommodations", pos: "n. pl.", kk: "[əˌkɑmə`deʃənz]", zh: "住宿",
+            etymology: "動詞 accommodate（容納）+ -ion。美式英語常用複數形 accommodations 表示「住宿處、旅館」。",
+            collocations: ["offer / seek accommodations 提供／尋找住宿", "accommodate up to + 數字 最多可容納……人"],
+            derivatives: [
+              { word: "accommodate", pos: "vt.", kk: "[ə`kɑməˌdet]", zh: "容納", example: "Aunt June's cabin near the lake is quite large and can easily accommodate up to eight people.", exampleZh: "June 阿姨在湖邊的小木屋還蠻大的，可以輕易地容納多達八個人。" }
+            ],
+            examples: [
+              { en: "The hotel offers small but clean rooms to travelers seeking cheaper accommodations.", zh: "這間飯店提供小但乾淨的房間給尋找較便宜住宿的旅客。", grammar: "offer A to B（提供 A 給 B）；seeking... 為現在分詞片語修飾 travelers。" }
+            ],
+            gsat: {
+              year: "111 學測詞彙題",
+              question: "Since it is the peak tourist season, you should book your flights and _____ at least two months in advance.",
+              options: ["(A) accommodations", "(B) exaggerations", "(C) blessings", "(D) authorities"],
+              answer: 0,
+              explanation: "句意：由於現在是旅遊旺季，你應該至少提前兩個月預訂機票與「住宿」。選 (A) accommodations。"
+            }
+          },
+          {
+            num: "#20", word: "religious", pos: "adj.", kk: "[rɪ`lɪdʒəs]", zh: "宗教的",
+            etymology: "名詞 religion（宗教）→ 形容詞 religious（宗教的、虔誠的）。常見搭配：religious event / ritual / reasons。",
+            collocations: ["for religious reasons 出於宗教因素", "a religious event / ritual 宗教活動／儀式"],
+            derivatives: [
+              { word: "religion", pos: "n. [C]", kk: "[rɪ`lɪdʒən]", zh: "宗教", example: "In the Buddhist religion, it is believed that after one dies, one is reborn in a new form.", exampleZh: "在佛教裡，人們相信一個人死後，會在一個新的形體內重生。" }
+            ],
+            examples: [
+              { en: "It's not that the monks don't enjoy meat or fish dishes. They're vegetarian for religious reasons.", zh: "並不是這些僧侶不喜歡肉或者是魚的料理。他們是出於宗教因素的素食者。", grammar: "It's not that...（並不是說……）。" }
+            ],
+            gsat: {
+              year: "107 學測詞彙題",
+              question: "Respecting people from different cultural and _____ backgrounds is essential for building a harmonious society.",
+              options: ["(A) religious", "(B) explosive", "(C) exact", "(D) hospitable"],
+              answer: 0,
+              explanation: "句意：尊重來自不同文化與「宗教」背景的人，對於建立和諧社會至關重要。選 (A) religious。"
+            }
+          },
+          {
+            num: "#21", word: "humanity", pos: "n. [U]", kk: "[hju`mænətɪ]", zh: "人道；仁慈",
+            etymology: "形容詞 human（人類的、有人情味的）+ -ity → 人性、仁慈、人道精神。",
+            collocations: ["warmth and humanity 溫暖與人情味", "show humanity 展現人道／仁慈"],
+            derivatives: [],
+            examples: [
+              { en: "If that country's leaders had any humanity, they wouldn't let so many innocent women and children suffer as a result of the war.", zh: "如果那個國家的領導者們有任何的仁慈，他們不會讓這麼多無辜的婦女與小孩因為戰爭而受苦。", grammar: "與現在事實相反的假設語氣：If + S + 過去式動詞, S + wouldn't + 原形動詞。" }
+            ],
+            gsat: {
+              year: "110 學測詞彙題",
+              question: "Even in times of terrible war, doctors and nurses continue to treat injured enemies out of basic _____.",
+              options: ["(A) humanity", "(B) heritage", "(C) pavement", "(D) throng"],
+              answer: 0,
+              explanation: "句意：即使在可怕的戰爭時期，醫生與護士仍出於基本的「人道精神」繼續治療受傷的敵人。選 (A) humanity。"
+            }
+          },
+          {
+            num: "#22", word: "ritual", pos: "n. [C]", kk: "[`rɪtʃuəl]", zh: "宗教儀式",
+            etymology: "源自拉丁文 ritus（宗教典禮、習俗）→ 反覆舉行的宗教或傳統儀式。",
+            collocations: ["perform a ritual 舉行儀式", "a religious ritual 宗教儀式"],
+            derivatives: [],
+            examples: [
+              { en: "Before the tribe offers the slaughtered beast to the gods, they perform an ancient ritual to clean and bless the flesh.", zh: "這個部落提供宰殺後的野獸給神明之前，他們會舉行一個古老的儀式來淨化並祝福牲禮。", grammar: "offer A to B（將 A 奉獻給 B）；perform a ritual（舉行儀式）。" }
+            ],
+            gsat: {
+              year: "109 學測詞彙題",
+              question: "Every harvest season, the indigenous tribe holds a traditional _____ to thank the spirits for the abundant crops.",
+              options: ["(A) ritual", "(B) cast", "(C) pilgrimage", "(D) authority"],
+              answer: 0,
+              explanation: "句意：每個豐收季節，這個原住民部落會舉行傳統的「儀式」，感謝神靈賜予豐收的農作物。選 (A) ritual。"
+            }
+          },
+          {
+            num: "#23", word: "designate", pos: "vt.", kk: "[`dɛzɪgˌnet]", zh: "指定；認定",
+            etymology: "字首 de-（明確地）+ sign（記號、標誌）+ -ate → 明確標記出來 → 指定、認定。常見被動用法：be designated as...（被指定為……）。",
+            collocations: ["be designated as... 被指定／認定為……", "officially designate... 正式指定……"],
+            derivatives: [],
+            examples: [
+              { en: "The country's water supply is now so vulnerable that its government has officially designated the crisis a national emergency.", zh: "這個國家的水源供給現在是如此的岌岌可危，以致於其政府已經正式指明這個危機屬於國家緊急狀態。", grammar: "so + adj. + that + 子句（如此……以至於……）；designate A (as) B。" }
+            ],
+            gsat: {
+              year: "113 學測詞彙題",
+              question: "The historic building was officially _____ as a national monument to protect it from being torn down.",
+              options: ["(A) designated", "(B) pierced", "(C) knelt", "(D) unified"],
+              answer: 0,
+              explanation: "句意：這座歷史建築被正式「指定」為國家古蹟，以保護它免於被拆除。be designated as 為固定搭配，選 (A)。"
+            }
+          },
+          {
+            num: "#24", word: "heritage", pos: "n. usually sing.", kk: "[`hɛrətɪdʒ]", zh: "（一國家或社會所形成的）遺產",
+            etymology: "源自拉丁文 heres（繼承人）→ 代代相傳的歷史、傳統與文化特質 → 遺產。",
+            collocations: ["cultural heritage 文化遺產", "national heritage 國家遺產"],
+            derivatives: [],
+            examples: [
+              { en: "Folk songs appear to be an important part of this country's national heritage.", zh: "民歌似乎是這個國家的國家遺產重要的一部分。", grammar: "appear to be...（似乎是……）。" }
+            ],
+            gsat: {
+              year: "112 學測詞彙題",
+              question: "Preserving ancient temples and traditional festivals is vital for passing down our cultural _____ to future generations.",
+              options: ["(A) heritage", "(B) hospitality", "(C) devotion", "(D) pavement"],
+              answer: 0,
+              explanation: "句意：保存古廟與傳統節慶對於將我們的文化「遺產」傳承給下一代至關重要。cultural heritage 為超高頻搭配，選 (A)。"
+            }
+          }
+        ]
+      },
+      {
+        id: 5,
+        lessonLabel: "第五堂課・節點 5",
+        rangeTitle: "set out ~ be looking to...",
+        subtitle: "核心片語 #1 ~ #5（動詞片語與文化體驗表達）",
+        typeLabel: "本節點收錄片語",
+        items: [
+          {
+            num: "片語 1", word: "set out", pos: "phr.", kk: "[sɛt aʊt]", zh: "出發",
+            etymology: "展開旅程、出發前往某地（set out for + 地點 / set out on a trip）。三態同形：set - set - set。",
+            collocations: ["set out for + 地點 出發前往……", "set out on foot 步行出發"],
+            derivatives: [],
+            examples: [
+              { en: "After enjoying the family's hospitality for three nights, the pilgrim set out again for his final destination.", zh: "享受過這家人三晚的熱情款待之後，這位朝聖者再度出發前往他的最終目的地。", grammar: "After + V-ing（在……之後）；set out for...（出發前往……）。" }
+            ],
+            gsat: {
+              year: "108 學測克漏字",
+              question: "The explorers packed their backpacks carefully and _____ early the next morning to reach the summit before sunset.",
+              options: ["(A) set out", "(B) sent off", "(C) looked to", "(D) knelt down"],
+              answer: 0,
+              explanation: "句意：探險家們仔細打包背包，並於隔天一早「出發」，以便在日落前抵達山頂。選 (A) set out。"
+            }
+          },
+          {
+            num: "片語 2", word: "send...off", pos: "phr.", kk: "[sɛnd ɔf]", zh: "送行",
+            etymology: "為即將踏上旅程的人送行、道別。注意若受詞為代名詞（如 her, him, them），必須放在 send 與 off 中間（send her off）。",
+            collocations: ["send sb. off 為某人送行"],
+            derivatives: [],
+            examples: [
+              { en: "When Harold set out on a trip across Europe alone, his whole family came to the airport to send him off.", zh: "當 Harold 踏上獨自橫跨歐洲的旅程時，他全家人都來機場為他送行。", grammar: "代名詞 him 必須置於 send 與 off 之間。" }
+            ],
+            gsat: {
+              year: "107 學測克漏字",
+              question: "Before my best friend moved abroad for graduate school, we held a farewell party to _____.",
+              options: ["(A) send her off", "(B) set her out", "(C) pierce her", "(D) cast her"],
+              answer: 0,
+              explanation: "句意：在我最好的朋友出國念研究所之前，我們辦了一場歡送派對來「為她送行」。代名詞置中，選 (A) send her off。"
+            }
+          },
+          {
+            num: "片語 3", word: "in the meantime", pos: "phr.", kk: "[ɪn ðə `minˌtaɪm]", zh: "期間；同時",
+            etymology: "用於兩件事發生的間隔期間，表示「在此同時」。同義詞：meanwhile。",
+            collocations: ["In the meantime, S + V（在此同時，……）"],
+            derivatives: [],
+            examples: [
+              { en: "I am going out to do some grocery shopping later. In the meantime, you can help finish the chores.", zh: "我稍後要出去買些日常用品。在此同時，你可以幫忙完成這些家事。", grammar: "用於句首連接兩件同時進行的活動。" }
+            ],
+            gsat: {
+              year: "111 學測克漏字",
+              question: "The technician said it would take about thirty minutes to repair the printer. _____, you can use the one on the second floor.",
+              options: ["(A) In the meantime", "(B) All manner of", "(C) Without exaggeration", "(D) On foot"],
+              answer: 0,
+              explanation: "句意：技師說修印表機大約需要三十分鐘。「在此同時」，你可以先用二樓那台。選 (A) In the meantime。"
+            }
+          },
+          {
+            num: "片語 4", word: "all manner of", pos: "phr.", kk: "[ɔl `mænɚ əv]", zh: "各式各樣的",
+            etymology: "manner 在此作「種類、類型」解。同義片語：all sorts of、all kinds of。",
+            collocations: ["all manner of people 各式各樣的人", "all manner of snacks 各式各樣的點心"],
+            derivatives: [],
+            examples: [
+              { en: "As the visitors strolled up and down the night market, they feasted on all manner of delicious local snacks.", zh: "當那些遊客在夜市裡來回漫步時，他們大快朵頤各式各樣的美味當地點心。", grammar: "feast on...（大快朵頤、盡情享用……）。" }
+            ],
+            gsat: {
+              year: "109 學測克漏字",
+              question: "The international food festival attracted _____ visitors from different countries eager to try traditional Taiwanese dishes.",
+              options: ["(A) all manner of", "(B) in the meantime", "(C) send off", "(D) set out"],
+              answer: 0,
+              explanation: "句意：這場國際美食節吸引了來自不同國家、「各式各樣的」遊客來品嚐傳統臺灣料理。選 (A) all manner of。"
+            }
+          },
+          {
+            num: "片語 5", word: "be looking to...", pos: "phr.", kk: "[bi `lʊkɪŋ tu]", zh: "試圖",
+            etymology: "後方接原形動詞（be looking to + V），表示「正試圖、打算尋找方法做某事」。",
+            collocations: ["be looking to experience... 試圖體驗……", "be looking to open... 試圖開設……"],
+            derivatives: [],
+            examples: [
+              { en: "Ryder had been looking to open his own company for years, and this year his dream finally came true.", zh: "Ryder 一直試圖開設他自己的公司好多年了，今年他的夢想終於實現。", grammar: "had been + V-ing（過去完成進行式），強調動作從過去持續到另一個過去時間點。" }
+            ],
+            gsat: {
+              year: "112 學測克漏字",
+              question: "For travelers who are _____ experience authentic local culture, visiting a traditional night market is a must.",
+              options: ["(A) looking to", "(B) setting out", "(C) sending off", "(D) kneeling down"],
+              answer: 0,
+              explanation: "句意：對於「試圖」體驗道地當地文化的旅客來說，造訪傳統夜市是必去行程。be looking to + V，選 (A)。"
+            }
+          }
+        ]
+      }
+    ];
+
+    // 計算全課總單字（含片語）數量：24 + 5 = 29
+    const TOTAL_ITEMS_COUNT = LESSON_NODES.reduce((sum, node) => sum + node.items.length, 0);
+
+    // =========================================================================
+    // 2. 狀態管理與本機儲存 (支援多人切換與獨立進度計算)
+    // =========================================================================
+    let state = {
+      view: 'map', // 'map' | 'node'
+      currentNodeId: 1,
+      currentItemIndex: 0,
+      teacherPreview: false,
+      activeProfile: null, // { className, seatNo, studentName }
+      savedProfiles: [],
+      completedNodes: [], // Array of node IDs
+      gsatAnswers: {}, // { "nodeId_itemIdx": selectedOptionIndex }
+      pendingNodeId: null
+    };
+
+    function getProfileKey(profile) {
+      if (!profile) return null;
+      return `${profile.className}_${profile.seatNo}_${profile.studentName}`;
+    }
+
+    function loadGlobalState() {
+      try {
+        const savedProfiles = JSON.parse(localStorage.getItem('lt_b3l9_profiles_list') || '[]');
+        state.savedProfiles = savedProfiles;
+
+        const lastActive = JSON.parse(localStorage.getItem('lt_b3l9_active_profile') || 'null');
+        if (lastActive && lastActive.className && lastActive.seatNo && lastActive.studentName) {
+          state.activeProfile = lastActive;
+          loadStudentProgress(lastActive);
+        } else {
+          state.activeProfile = null;
+          state.completedNodes = [];
+          state.gsatAnswers = {};
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      updateProfileBadge();
+    }
+
+    function loadStudentProgress(profile) {
+      const key = getProfileKey(profile);
+      if (!key) return;
+      try {
+        const progressData = JSON.parse(localStorage.getItem(`lt_b3l9_prog_${key}`) || 'null');
+        if (progressData) {
+          state.completedNodes = progressData.completedNodes || [];
+          state.gsatAnswers = progressData.gsatAnswers || {};
+        } else {
+          state.completedNodes = [];
+          state.gsatAnswers = {};
+        }
+      } catch (e) {
+        state.completedNodes = [];
+        state.gsatAnswers = {};
+      }
+    }
+
+    function saveStudentProgress() {
+      if (!state.activeProfile) return;
+      const key = getProfileKey(state.activeProfile);
+      localStorage.setItem(`lt_b3l9_prog_${key}`, JSON.stringify({
+        completedNodes: state.completedNodes,
+        gsatAnswers: state.gsatAnswers,
+        updatedAt: new Date().toISOString()
+      }));
+    }
+
+    function calculateProgressMetrics() {
+      let completedItemsCount = 0;
+      LESSON_NODES.forEach(node => {
+        if (state.completedNodes.includes(node.id)) {
+          completedItemsCount += node.items.length;
+        }
+      });
+      const completedPercent = Math.round((completedItemsCount / TOTAL_ITEMS_COUNT) * 100);
+      const remainingItemsCount = TOTAL_ITEMS_COUNT - completedItemsCount;
+      const remainingPercent = 100 - completedPercent;
+      return {
+        completedItemsCount,
+        totalItemsCount: TOTAL_ITEMS_COUNT,
+        completedPercent,
+        remainingItemsCount,
+        remainingPercent
+      };
+    }
+
+    // =========================================================================
+    // 3. Google 試算表雲端回傳功能 (Google Apps Script Webhook)
+    // =========================================================================
+    function updateSyncBadge(status, text) {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-dot');
+      const label = document.getElementById('sync-text');
+      if (!badge || !dot || !label) return;
+
+      badge.classList.remove('hidden');
+      label.textContent = text;
+      dot.className = 'w-2 h-2 rounded-full ';
+      if (status === 'syncing') {
+        dot.className += 'bg-amber-500 animate-ping';
+        badge.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200';
+      } else if (status === 'success') {
+        dot.className += 'bg-emerald-500';
+        badge.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+      } else if (status === 'error') {
+        dot.className += 'bg-rose-500';
+        badge.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+      } else {
+        dot.className += 'bg-slate-400';
+        badge.className = 'hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-500 border border-slate-200';
+      }
+    }
+
+    function showToast(icon, msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3500);
+    }
+
+    async function syncProgressToGoogleSheet() {
+      if (!state.activeProfile) return;
+      if (!GOOGLE_SHEET_WEBHOOK_URL || !GOOGLE_SHEET_WEBHOOK_URL.startsWith("http")) {
+        console.warn("尚未設定 Google Apps Script 網址，僅儲存於本機。");
+        return;
+      }
+
+      const metrics = calculateProgressMetrics();
+      const payload = {
+        className: state.activeProfile.className,
+        seatNo: state.activeProfile.seatNo,
+        studentName: state.activeProfile.studentName,
+        completedCount: metrics.completedItemsCount,
+        totalCount: metrics.totalItemsCount,
+        completedPercent: metrics.completedPercent
+      };
+
+      updateSyncBadge('syncing', '正在回傳試算表...');
+      try {
+        await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        updateSyncBadge('success', `已同步 (${metrics.completedPercent}%)`);
+        showToast('☁️', `已將 ${state.activeProfile.studentName} 的進度 (${metrics.completedPercent}%) 寫入老師試算表！`);
+      } catch (err) {
+        console.error('Sync failed:', err);
+        updateSyncBadge('error', '雲端同步失敗');
+        showToast('⚠️', '網路異常，進度已先暫存於本機。');
+      }
+    }
+
+    // =========================================================================
+    // 4. Web Speech API 雙速發音系統
+    // =========================================================================
+    let currentUtterance = null;
+
+    function speakText(text, rate = 1.0, btnElement = null) {
+      if (!('speechSynthesis' in window)) {
+        alert('您的瀏覽器不支援語音朗讀功能，建議使用 Chrome、Edge 或 Safari 開啟。');
+        return;
+      }
+      window.speechSynthesis.cancel();
+
+      const cleanText = text.replace(/\.{3}/g, '');
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'en-US';
+      utterance.rate = rate;
+      utterance.pitch = 1.0;
+
+      const voices = window.speechSynthesis.getVoices();
+      const preferredVoice = voices.find(v => v.lang.includes('en-US') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')))
+                          || voices.find(v => v.lang.includes('en'));
+      if (preferredVoice) utterance.voice = preferredVoice;
+
+      if (btnElement) {
+        btnElement.classList.add('ring-2', 'ring-indigo-400');
+        utterance.onend = () => btnElement.classList.remove('ring-2', 'ring-indigo-400');
+        utterance.onerror = () => btnElement.classList.remove('ring-2', 'ring-indigo-400');
+      }
+
+      currentUtterance = utterance;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function spellWordSlowly(word, btnElement = null) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+
+      const letters = word.replace(/[^a-zA-Z]/g, '').split('').join(', ');
+      const fullSequence = `${letters} ... ${word}`;
+
+      const utterance = new SpeechSynthesisUtterance(fullSequence);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.72;
+      if (btnElement) {
+        btnElement.classList.add('ring-2', 'ring-amber-400');
+        utterance.onend = () => btnElement.classList.remove('ring-2', 'ring-amber-400');
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakAllExamples(nodeId, itemIdx) {
+      const node = LESSON_NODES.find(n => n.id === nodeId);
+      const item = node.items[itemIdx];
+      const combined = item.examples.map(ex => ex.en).join(' ... ');
+      speakText(combined, 0.95);
+    }
+
+    // =========================================================================
+    // 5. 視圖切換與互動邏輯
+    // =========================================================================
+    function toggleTeacherPreview(checked) {
+      state.teacherPreview = checked;
+      render();
+    }
+
+    function goHome() {
+      window.speechSynthesis.cancel();
+      state.view = 'map';
+      render();
+    }
+
+    function enterNode(nodeId) {
+      const isUnlocked = state.teacherPreview || nodeId === 1 || state.completedNodes.includes(nodeId - 1);
+      if (!isUnlocked) {
+        alert('請先完成前一堂課的單字片語檢核，才能解鎖此節點喔！（教師可勾選右上角「教師預覽」直接檢視）');
+        return;
+      }
+
+      if (!state.activeProfile && !state.teacherPreview) {
+        openProfileModal(nodeId, '進入節點練習前，請先填寫您的班級、座號與姓名，系統將自動載入並回傳您的進度！');
+        return;
+      }
+
+      state.currentNodeId = nodeId;
+      state.currentItemIndex = 0;
+      state.view = 'node';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function selectItem(idx) {
+      window.speechSynthesis.cancel();
+      state.currentItemIndex = idx;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    async function completeNode(nodeId) {
+      if (!state.activeProfile && !state.teacherPreview) {
+        openProfileModal(nodeId, '請先登入您的班級、座號與姓名，才能紀錄並回傳通關進度！');
+        return;
+      }
+
+      if (!state.completedNodes.includes(nodeId)) {
+        state.completedNodes.push(nodeId);
+        saveStudentProgress();
+      }
+      await syncProgressToGoogleSheet();
+      goHome();
+    }
+
+    function answerGsat(nodeId, itemIdx, optIdx) {
+      const key = `${nodeId}_${itemIdx}`;
+      state.gsatAnswers[key] = optIdx;
+      saveStudentProgress();
+      render();
+    }
+
+    function highlightTargetWord(sentence, targetWord) {
+      const baseWord = targetWord.replace(/\.\.\./g, '').trim();
+      const root = baseWord.length > 5 && !baseWord.includes(' ') ? baseWord.slice(0, -1) : baseWord;
+      const escaped = root.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(`(\\b${escaped}[a-zA-Z]*\\b)`, 'gi');
+      return sentence.replace(regex, '<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">$1</span>');
+    }
+
+    // =========================================================================
+    // 6. 學生登入與多人檔案切換 Modal
+    // =========================================================================
+    function updateProfileBadge() {
+      const badgeEl = document.getElementById('student-badge-text');
+      if (state.activeProfile) {
+        badgeEl.textContent = `${state.activeProfile.className}班 ${state.activeProfile.seatNo}號 ${state.activeProfile.studentName}`;
+      } else {
+        badgeEl.textContent = '請點此登入';
+      }
+    }
+
+    function openProfileModal(pendingNodeId = null, alertMsg = '') {
+      state.pendingNodeId = pendingNodeId;
+      const alertBox = document.getElementById('modal-alert');
+      if (alertMsg) {
+        alertBox.textContent = alertMsg;
+        alertBox.classList.remove('hidden');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      document.getElementById('input-class').value = state.activeProfile ? state.activeProfile.className : '';
+      document.getElementById('input-seat').value = state.activeProfile ? state.activeProfile.seatNo : '';
+      document.getElementById('input-name').value = state.activeProfile ? state.activeProfile.studentName : '';
+
+      const savedSection = document.getElementById('saved-profiles-section');
+      const savedList = document.getElementById('saved-profiles-list');
+      if (state.savedProfiles.length > 0) {
+        savedSection.classList.remove('hidden');
+        savedList.innerHTML = state.savedProfiles.map((p, idx) => `
+          <button type="button" onclick="quickSwitchProfile(${idx})" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${getProfileKey(p) === getProfileKey(state.activeProfile) ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-indigo-50'} transition">
+            ${p.className}班 ${p.seatNo}號 ${p.studentName}
+          </button>
+        `).join('');
+      } else {
+        savedSection.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('profile-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profile-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.pendingNodeId = null;
+    }
+
+    function quickSwitchProfile(idx) {
+      const p = state.savedProfiles[idx];
+      if (!p) return;
+      document.getElementById('input-class').value = p.className;
+      document.getElementById('input-seat').value = p.seatNo;
+      document.getElementById('input-name').value = p.studentName;
+      saveProfile();
+    }
+
+    function saveProfile() {
+      const className = document.getElementById('input-class').value.trim();
+      const seatNo = document.getElementById('input-seat').value.trim();
+      const studentName = document.getElementById('input-name').value.trim();
+
+      if (!className || !seatNo || !studentName) {
+        const alertBox = document.getElementById('modal-alert');
+        alertBox.textContent = '⚠️ 班級、座號與姓名皆為必填欄位，請完整輸入後再開始練習！';
+        alertBox.classList.remove('hidden');
+        return;
+      }
+
+      const profile = { className, seatNo, studentName };
+      state.activeProfile = profile;
+      localStorage.setItem('lt_b3l9_active_profile', JSON.stringify(profile));
+
+      const key = getProfileKey(profile);
+      const existsIdx = state.savedProfiles.findIndex(p => getProfileKey(p) === key);
+      if (existsIdx === -1) {
+        state.savedProfiles.push(profile);
+      } else {
+        state.savedProfiles[existsIdx] = profile;
+      }
+      localStorage.setItem('lt_b3l9_profiles_list', JSON.stringify(state.savedProfiles));
+
+      loadStudentProgress(profile);
+      updateProfileBadge();
+
+      const targetNode = state.pendingNodeId;
+      closeProfileModal();
+
+      syncProgressToGoogleSheet();
+
+      if (targetNode) {
+        enterNode(targetNode);
+      } else {
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 7. 畫面渲染引擎 (首頁節點地圖 & 單字學習頁)
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('app-container');
+      if (state.view === 'map') {
+        container.innerHTML = renderMapView();
+      } else {
+        container.innerHTML = renderNodeView();
+      }
+    }
+
+    function renderMapView() {
+      const completedNodesCount = state.completedNodes.length;
+      const totalNodesCount = LESSON_NODES.length;
+      const metrics = calculateProgressMetrics();
+
+      const studentGreeting = state.activeProfile
+        ? `<span class="text-indigo-600 font-extrabold">${state.activeProfile.className}班 ${state.activeProfile.seatNo}號 ${state.activeProfile.studentName}</span>，歡迎回來！`
+        : `<span class="text-amber-600 font-bold">尚未登入學生檔案</span>（<button onclick="openProfileModal(null)" class="underline hover:text-amber-800">點此立即登入以紀錄並回傳進度</button>）`;
+
+      return `
+        <!-- Hero Banner & Cumulative Progress Dashboard -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 card-shadow mb-8">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                  一堂課一節點・循序漸進檢核
+                </span>
+                <span class="text-xs text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
+                  ${studentGreeting}
+                </span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">第九課 單字片語闖關地圖</h2>
+              <p class="text-slate-500 text-sm sm:text-base">本課共收錄 <strong class="text-slate-800">${metrics.totalItemsCount} 個核心單字與片語</strong>。請依序完成各節點以解鎖下一關，通關時將自動回傳進度至老師試算表。</p>
+            </div>
+
+            <!-- Node Completion Card -->
+            <div class="flex items-center gap-4 bg-slate-50 border border-slate-200/80 rounded-2xl px-5 py-4 self-start lg:self-center shrink-0">
+              <div>
+                <div class="text-xs font-semibold text-slate-500 mb-0.5">總通關節點</div>
+                <div class="text-2xl sm:text-3xl font-black text-indigo-600 leading-none">
+                  ${completedNodesCount} <span class="text-base font-bold text-slate-400">/ ${totalNodesCount} 節點</span>
+                </div>
+              </div>
+              <div class="w-12 h-12 rounded-full ${completedNodesCount === totalNodesCount ? 'bg-emerald-500 text-white' : 'bg-emerald-100 text-emerald-600'} flex items-center justify-center transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cumulative Vocabulary Progress Bar -->
+          <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="flex flex-wrap items-end justify-between gap-2 mb-2">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">全課累積單字片語進度</span>
+                <div class="flex items-baseline gap-2 mt-0.5">
+                  <span class="text-2xl font-black text-indigo-600">${metrics.completedPercent}%</span>
+                  <span class="text-xs sm:text-sm font-medium text-slate-600">
+                    （已完成 <strong class="text-slate-900">${metrics.completedItemsCount}</strong> / ${metrics.totalItemsCount} 個）
+                  </span>
+                </div>
+              </div>
+              <div class="text-right">
+                ${metrics.remainingPercent === 0
+                  ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">🎉 恭喜！全課 100% 單字片語皆已通關！</span>`
+                  : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+                      ⏳ 距離全數通關還剩 <span class="text-amber-600 font-black">${metrics.remainingPercent}%</span>（剩餘 ${metrics.remainingItemsCount} 個）
+                    </span>`
+                }
+              </div>
+            </div>
+
+            <!-- Visual Progress Track -->
+            <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden p-0.5 border border-slate-200/80">
+              <div class="h-full rounded-full transition-all duration-700 ${metrics.completedPercent === 100 ? 'bg-gradient-to-r from-emerald-500 to-teal-400' : 'bg-gradient-to-r from-indigo-600 via-blue-500 to-cyan-400'}" style="width: ${metrics.completedPercent}%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          ${LESSON_NODES.map(node => {
+            const isCompleted = state.completedNodes.includes(node.id);
+            const isUnlocked = state.teacherPreview || node.id === 1 || state.completedNodes.includes(node.id - 1);
+            const nodePercent = Math.round((node.items.length / TOTAL_ITEMS_COUNT) * 100);
+
+            let cardBorder = 'border-slate-200/80 bg-white/80 opacity-85';
+            let badgeHtml = `
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-500 text-xs font-bold">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                尚未解鎖
+              </span>`;
+            let pillBg = 'bg-slate-400 text-white';
+
+            if (isCompleted) {
+              cardBorder = 'border-emerald-300 bg-white card-shadow hover:border-emerald-400 cursor-pointer';
+              badgeHtml = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
+                  已通關 (+${nodePercent}%)
+                </span>`;
+              pillBg = 'bg-emerald-600 text-white';
+            } else if (isUnlocked) {
+              cardBorder = 'border-indigo-500 ring-2 ring-indigo-500/20 bg-white active-node-shadow cursor-pointer';
+              badgeHtml = `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                  <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                  進行中・點擊開始
+                </span>`;
+              pillBg = 'bg-indigo-600 text-white';
+            }
+
+            return `
+              <div onclick="enterNode(${node.id})" class="rounded-2xl border-2 p-6 transition-all duration-200 flex flex-col justify-between ${cardBorder}">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-4">
+                    <span class="px-3 py-1 rounded-lg text-xs font-bold ${pillBg}">${node.lessonLabel}</span>
+                    ${badgeHtml}
+                  </div>
+
+                  <h3 class="text-2xl font-black text-slate-900 mb-1">${node.rangeTitle}</h3>
+                  <p class="text-sm text-slate-500 font-medium mb-4">${node.subtitle}</p>
+
+                  <div class="bg-slate-50/90 border border-slate-200/70 rounded-xl p-4 mb-6">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+                      <span>${node.typeLabel}（共 ${node.items.length} 個）：</span>
+                      <span class="text-indigo-600 font-bold">佔總進度 ${nodePercent}%</span>
+                    </div>
+                    <div class="flex flex-wrap gap-x-2 gap-y-1 text-sm font-bold text-slate-700">
+                      ${node.items.map((it, idx) => `<span>${it.word}${idx < node.items.length - 1 ? ' <span class="text-slate-300 font-normal">•</span>' : ''}</span>`).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-2">
+                  ${isUnlocked ? `
+                    <span class="text-sm font-bold ${isCompleted ? 'text-emerald-600' : 'text-indigo-600'}">
+                      ${isCompleted ? '重新複習單字與學測題' : '進入單字解析與發音檢核'}
+                    </span>
+                    <div class="w-9 h-9 rounded-full ${isCompleted ? 'bg-emerald-600' : 'bg-indigo-600'} text-white flex items-center justify-center shadow-sm">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+                    </div>
+                  ` : `
+                    <span class="text-xs font-medium text-slate-400">完成前一堂課自動開啟</span>
+                    <div class="w-9 h-9 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
+                    </div>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderNodeView() {
+      const node = LESSON_NODES.find(n => n.id === state.currentNodeId);
+      const item = node.items[state.currentItemIndex];
+      const totalItems = node.items.length;
+      const progressPct = Math.round(((state.currentItemIndex + 1) / totalItems) * 100);
+      const gsatKey = `${node.id}_${state.currentItemIndex}`;
+      const selectedAns = state.gsatAnswers[gsatKey];
+
+      return `
+        <!-- Top Sub-Header Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 px-4 py-3 mb-4 flex flex-wrap items-center justify-between gap-3 card-shadow">
+          <button onclick="goHome()" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-600 hover:text-indigo-600 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" /></svg>
+            返回節點地圖
+          </button>
+
+          <div class="px-3.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold">
+            ${node.lessonLabel}：${node.rangeTitle}
+          </div>
+
+          <div class="text-xs sm:text-sm font-bold text-slate-600">
+            本節點進度：<span class="text-indigo-600">${state.currentItemIndex + 1}</span> / ${totalItems}
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mb-4">
+          <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-500 to-indigo-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+        </div>
+
+        <!-- Quick Word Pill Selector -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-4 no-scrollbar">
+          ${node.items.map((it, idx) => `
+            <button onclick="selectItem(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${idx === state.currentItemIndex ? 'bg-slate-900 text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'}">
+              ${it.num} ${it.word}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Main Study Card -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden card-shadow mb-6">
+          <!-- Dark Navy Word Header -->
+          <div class="bg-[#0f172a] text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-md bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold">${item.num}</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">${item.pos}</span>
+                <span class="text-slate-300 text-sm font-mono">${item.kk}</span>
+              </div>
+              <h2 class="text-3xl sm:text-5xl font-black tracking-tight text-white mb-2">${item.word}</h2>
+              <p class="text-lg sm:text-xl font-bold text-amber-400">${item.zh}</p>
+            </div>
+
+            <!-- Pronunciation Controls -->
+            <div class="flex items-center gap-3 self-start sm:self-center">
+              <button onclick="speakText('${item.word.replace(/'/g, "\\'")}', 0.95, this)" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                正常發音
+              </button>
+              <button onclick="spellWordSlowly('${item.word.replace(/'/g, "\\'")}', this)" class="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 text-slate-200 font-bold text-sm transition">
+                慢速拼讀
+              </button>
+            </div>
+          </div>
+
+          <!-- Card Body -->
+          <div class="p-6 sm:p-8 space-y-6">
+            <!-- Etymology & Memory Tip Box -->
+            <div class="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-5">
+              <div class="flex items-center gap-2 text-amber-800 font-bold text-sm mb-2">
+                <span>💡 字源拆解・記憶法與用法解析</span>
+              </div>
+              <p class="text-slate-700 text-sm sm:text-base leading-relaxed">${item.etymology}</p>
+            </div>
+
+            <!-- Collocations & Derivatives Grid -->
+            <div class="grid grid-cols-1 ${item.derivatives.length > 0 ? 'lg:grid-cols-2' : ''} gap-4">
+              <!-- Collocations -->
+              <div class="rounded-2xl bg-sky-50/60 border border-sky-200/70 p-5">
+                <div class="flex items-center gap-2 text-sky-800 font-bold text-sm mb-3">
+                  <span>🔗 學測高頻搭配詞 (Collocations)</span>
+                </div>
+                <ul class="space-y-2">
+                  ${item.collocations.map(col => `
+                    <li class="flex items-start gap-2 text-sm text-slate-700">
+                      <span class="text-sky-500 font-bold mt-0.5">•</span>
+                      <span class="font-medium">${col}</span>
+                    </li>
+                  `).join('')}
+                </ul>
+              </div>
+
+              <!-- Derivatives -->
+              ${item.derivatives.length > 0 ? `
+                <div class="rounded-2xl bg-purple-50/60 border border-purple-200/70 p-5">
+                  <div class="flex items-center gap-2 text-purple-800 font-bold text-sm mb-3">
+                    <span>🌱 核心衍生字與詞性變化</span>
+                  </div>
+                  <div class="space-y-3">
+                    ${item.derivatives.map(der => `
+                      <div class="bg-white/80 rounded-xl p-3 border border-purple-100">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                          <div>
+                            <span class="font-extrabold text-purple-900 text-base">${der.word}</span>
+                            <span class="text-xs font-bold text-purple-600 ml-1">${der.pos}</span>
+                            <span class="text-xs text-slate-400 font-mono ml-1">${der.kk}</span>
+                            <span class="text-xs font-bold text-slate-700 ml-1.5">${der.zh}</span>
+                          </div>
+                          <button onclick="speakText('${der.word}', 0.95, this)" class="p-1.5 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-700 transition" title="朗讀衍生字">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                          </button>
+                        </div>
+                        <p class="text-xs text-slate-700 font-medium leading-relaxed">${der.example}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">${der.exampleZh}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Textbook Examples Section -->
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2 text-indigo-700 font-bold text-sm sm:text-base">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                  <span>龍騰課本原汁原味例句與句型解析</span>
+                </div>
+                <button onclick="speakAllExamples(${node.id}, ${state.currentItemIndex})" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                  <span>▶ 朗讀全部例句</span>
+                </button>
+              </div>
+
+              <div class="space-y-3">
+                ${item.examples.map(ex => `
+                  <div class="rounded-2xl border border-slate-200/90 bg-slate-50/40 hover:bg-white p-4 sm:p-5 transition">
+                    <div class="flex items-start justify-between gap-4">
+                      <div class="space-y-1.5">
+                        <p class="text-slate-900 font-semibold text-base sm:text-lg leading-relaxed">
+                          ${highlightTargetWord(ex.en, item.word)}
+                        </p>
+                        <p class="text-slate-500 text-sm">${ex.zh}</p>
+                        ${ex.grammar ? `
+                          <div class="pt-1.5">
+                            <span class="inline-block text-xs font-medium text-teal-800 bg-teal-50 border border-teal-200/70 px-2.5 py-1 rounded-md">
+                              📌 ${ex.grammar}
+                            </span>
+                          </div>
+                        ` : ''}
+                      </div>
+                      <button onclick="speakText('${ex.en.replace(/'/g, "\\'").replace(/"/g, '&quot;')}', 0.95, this)" class="w-10 h-10 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 flex items-center justify-center shrink-0 shadow-xs transition" title="朗讀此句">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                      </button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- GSAT Past Exam Practice Section -->
+            <div class="rounded-2xl border-2 border-emerald-200/80 bg-gradient-to-br from-emerald-50/50 to-teal-50/40 p-5 sm:p-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold">歷年英文學測實戰演練</span>
+                  <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-md">${item.gsat.year}</span>
+                </div>
+                <span class="text-xs text-slate-500 font-medium">點擊選項立即批改</span>
+              </div>
+
+              <p class="text-slate-900 font-bold text-base sm:text-lg leading-relaxed mb-4">
+                ${item.gsat.question}
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                ${item.gsat.options.map((opt, optIdx) => {
+                  let btnStyle = 'bg-white border-slate-200 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50/50';
+                  if (selectedAns !== undefined) {
+                    if (optIdx === item.gsat.answer) {
+                      btnStyle = 'bg-emerald-600 border-emerald-600 text-white font-bold shadow-sm';
+                    } else if (optIdx === selectedAns && selectedAns !== item.gsat.answer) {
+                      btnStyle = 'bg-rose-500 border-rose-500 text-white font-bold';
+                    } else {
+                      btnStyle = 'bg-white/60 border-slate-200 text-slate-400';
+                    }
+                  }
+                  return `
+                    <button onclick="answerGsat(${node.id}, ${state.currentItemIndex}, ${optIdx})" class="text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${btnStyle}">
+                      ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              ${selectedAns !== undefined ? `
+                <div class="mt-4 p-4 rounded-xl bg-white border border-emerald-200 text-sm leading-relaxed">
+                  <div class="font-bold ${selectedAns === item.gsat.answer ? 'text-emerald-600' : 'text-rose-600'} mb-1">
+                    ${selectedAns === item.gsat.answer ? '✅ 答對了！太棒了！' : '❌ 再想一下！正確答案是 ' + item.gsat.options[item.gsat.answer]}
+                  </div>
+                  <p class="text-slate-700">${item.gsat.explanation}</p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Controls -->
+        <div class="flex items-center justify-between gap-4 pb-8">
+          <button onclick="selectItem(${state.currentItemIndex - 1})" ${state.currentItemIndex === 0 ? 'disabled' : ''} class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition card-shadow">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
+            上一個
+          </button>
+
+          ${state.currentItemIndex < totalItems - 1 ? `
+            <button onclick="selectItem(${state.currentItemIndex + 1})" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition">
+              下一個單字
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
+            </button>
+          ` : `
+            <button onclick="completeNode(${node.id})" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+              完成本節點並回傳進度！
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    // Initialize
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+    }
+    loadGlobalState();
+    render();
+  </script>
+</body>
+</html>
